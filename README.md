@@ -10,6 +10,16 @@ The deviation is computed exactly the way the exchanges define it, not the way v
 
 Zero runtime dependencies: Node runs the `.ts` files directly (type stripping), storage is the built-in `node:sqlite`, and there is no build step.
 
+## What it looks like
+
+Desktop: one row per stock, ordered by distance to the line, with the countdown and the free session.
+
+![Desktop dashboard](docs/screenshots/desktop.png)
+
+Phone: the same data as compact cards below 760 px, name and price first, line and head-room underneath.
+
+<img src="docs/screenshots/mobile.png" width="380" alt="Mobile dashboard" />
+
 ## Quick start
 
 ```bash
