@@ -20,13 +20,56 @@ Phone: the same data as compact cards below 760 px, name and price first, line a
 
 <img src="docs/screenshots/mobile.png" width="380" alt="Mobile dashboard" />
 
+## Installation
+
+**Requirements**: Node 22.18+ (24 recommended — `node:sqlite` needs a flag on 22.5 and is built in from 23.4), bash, and a tushare token. There is nothing to install: no dependencies, no build step, Node runs the `.ts` sources directly.
+
+### From a checkout
+
+```bash
+git clone https://github.com/sysean/stock-deviation.git
+cd stock-deviation
+./bin/deviation setup        # copies TUSHARE_TOKEN out of ~/.stock-alert/.env when present
+```
+
+Without an existing env file, write the token yourself:
+
+```bash
+mkdir -p ~/.stock-deviation
+printf 'TUSHARE_TOKEN=your_token\n' > ~/.stock-deviation/.env
+chmod 600 ~/.stock-deviation/.env
+```
+
+### Put it on your PATH
+
+```bash
+npm link                     # or: pnpm link --global
+deviation list
+```
+
+`bin/deviation` and `bin/deviationd` are four-line bash wrappers — source, not build output. They resolve symlinks, so linking them works from any directory.
+
+### Server install
+
+See [the deployment record](docs/deployment-aliyun.md): systemd units, three layers of keep-alive, a Cloudflare tunnel instead of an opened port, and a go-live checklist.
+
+### Uninstall
+
+```bash
+npm unlink -g stock-deviation
+rm -rf ~/.stock-deviation    # database, token and logs
+```
+
+### Windows
+
+The entry points are bash scripts; use WSL, or call `node packages/cli/src/main.ts` directly.
+
 ## Quick start
 
 ```bash
-./bin/deviation setup      # copy the tushare token once from ~/.stock-alert/.env
-./bin/deviation scan       # start the daemon and run one whole-market scan (~25s)
-./bin/deviation list       # today's shortlist with live lines
-./bin/deviation ui         # dashboard at http://127.0.0.1:19481
+deviation scan      # start the daemon and run one whole-market scan (~25s)
+deviation list      # today's shortlist with live lines
+deviation ui        # dashboard at http://127.0.0.1:19481
 ```
 
 After that you do not need to touch it: `deviationd` scans once after the close and refreshes the shortlist every minute during the session.

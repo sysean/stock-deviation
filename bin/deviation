@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
-# 在装了 Node 24 的服务器上自动用它；本地没有 /opt/node24 就退回 PATH 里的 node。
-NODE_BIN="${DEVIATION_NODE:-}"
+# Entry point for the `deviation` command. Resolves symlinks so `npm link` and
+# `pnpm link --global` work from any directory, then runs the TypeScript source
+# directly (Node strips the types; there is no build step).
+SOURCE=${BASH_SOURCE[0]}
+while [ -L "$SOURCE" ]; do
+  DIR=$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)
+  SOURCE=$(readlink "$SOURCE")
+  [[ $SOURCE != /* ]] && SOURCE=$DIR/$SOURCE
+done
+ROOT=$(cd -P "$(dirname "$SOURCE")/.." >/dev/null 2>&1 && pwd)
+
+NODE_BIN=${DEVIATION_NODE:-}
 if [ -z "$NODE_BIN" ]; then
   if [ -x /opt/node24/bin/node ]; then NODE_BIN=/opt/node24/bin/node; else NODE_BIN=node; fi
 fi
-exec "$NODE_BIN" --disable-warning=ExperimentalWarning "$(cd "$(dirname "$0")/.." && pwd)/packages/cli/src/main.ts" "$@"
+
+exec "$NODE_BIN" --disable-warning=ExperimentalWarning "$ROOT/packages/cli/src/main.ts" "$@"

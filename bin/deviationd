@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
-NODE_BIN="${DEVIATION_NODE:-}"
+SOURCE=${BASH_SOURCE[0]}
+while [ -L "$SOURCE" ]; do
+  DIR=$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)
+  SOURCE=$(readlink "$SOURCE")
+  [[ $SOURCE != /* ]] && SOURCE=$DIR/$SOURCE
+done
+ROOT=$(cd -P "$(dirname "$SOURCE")/.." >/dev/null 2>&1 && pwd)
+
+NODE_BIN=${DEVIATION_NODE:-}
 if [ -z "$NODE_BIN" ]; then
   if [ -x /opt/node24/bin/node ]; then NODE_BIN=/opt/node24/bin/node; else NODE_BIN=node; fi
 fi
-exec "$NODE_BIN" --disable-warning=ExperimentalWarning "$(cd "$(dirname "$0")/.." && pwd)/packages/daemon/src/main.ts" "$@"
+
+exec "$NODE_BIN" --disable-warning=ExperimentalWarning "$ROOT/packages/daemon/src/main.ts" "$@"
