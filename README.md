@@ -160,3 +160,7 @@ node --disable-warning=ExperimentalWarning --test packages/*/test/*.test.ts
 - Intraday numbers are estimates; the close is what counts
 - Beijing exchange and delisting-phase names are out of scope
 - tushare publishes the close well after 15:00; the daemon marks a scan `provisional` and reconciles it in the evening
+
+## License
+
+MIT — see [LICENSE](LICENSE).
