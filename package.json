@@ -1,0 +1,23 @@
+{
+  "name": "stock-deviation",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A-share severe abnormal price movement (严重异常波动) watcher: whole-market nightly scan, two daily shortlists, live redline tracking, hold-down countdown",
+  "imports": {
+    "#core/*": "./packages/core/src/*"
+  },
+  "bin": {
+    "deviation": "./bin/deviation",
+    "deviationd": "./bin/deviationd"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test packages/*/test/*.test.ts",
+    "scan": "node --disable-warning=ExperimentalWarning packages/cli/src/main.ts scan",
+    "daemon": "node --disable-warning=ExperimentalWarning packages/daemon/src/main.ts"
+  },
+  "license": "MIT"
+}

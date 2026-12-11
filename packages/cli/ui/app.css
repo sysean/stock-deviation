@@ -1,0 +1,162 @@
+:root {
+  --bg: #0e1116;
+  --panel: #141922;
+  --line: #1f2632;
+  --text: #d9e0ea;
+  --muted: #7b8798;
+  --up: #ff5c5c;
+  --down: #3ddc84;
+  --warn: #ffb020;
+  --hot: #ff7a45;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- header: one row on desktop, two on a phone ---------- */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand { font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+nav { display: flex; gap: 6px; }
+
+.tab {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab.active { color: var(--text); border-color: #35507a; background: #172034; }
+
+.meta {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+main { padding: 8px 12px 28px; }
+
+/* ---------- desktop table ---------- */
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+
+tr.breached td { background: rgba(255, 92, 92, 0.07); }
+tr.near td { background: rgba(255, 176, 32, 0.06); }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.hot { color: var(--hot); }
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tag.bad { color: var(--up); border-color: rgba(255, 92, 92, 0.4); }
+.tag.warn { color: var(--warn); border-color: rgba(255, 176, 32, 0.4); }
+.tag.ok { color: var(--muted); }
+
+/* ---------- phone cards: three tight rows, no label stacking ---------- */
+
+.cards {
+  display: grid;
+  /* an implicit auto track sizes to max-content and overflows the phone; pin it */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: var(--panel);
+}
+
+.card.breached { border-left: 3px solid var(--up); }
+.card.near { border-left: 3px solid var(--warn); }
+
+.card-head { display: flex; align-items: center; gap: 6px; }
+.card-name { font-size: 14px; font-weight: 600; }
+.card-code { color: var(--muted); font-size: 11px; }
+.card-head .tag { margin-left: auto; font-size: 11px; padding: 0 7px; }
+
+.card-body {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.card-body .price { font-size: 19px; font-weight: 600; }
+
+.kv-right { margin-left: auto; color: var(--muted); font-size: 11px; }
+.kv-right b { margin-left: 5px; font-size: 14px; }
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-meta b { color: var(--text); font-weight: 500; margin-left: 4px; }
+.card-meta em { font-style: normal; margin-left: 1px; color: var(--muted); }
+
+/* default = phone: cards only, the table is for wide screens */
+#grid { display: none; }
+
+@media (max-width: 759px) {
+  /* The header is three things wide; on a phone let the meta line wrap under. */
+  .meta { flex: 1 1 100%; margin-left: 0; font-size: 12px; }
+  header { gap: 6px 12px; }
+}
+
+@media (min-width: 760px) {
+  .cards { display: none; }
+  #grid { display: table; }
+  body { font-size: 13px; }
+}
+
+@media (prefers-color-scheme: light) {
+  /* keep the dark board: it is a trading screen, not a document */
+}
+
+.empty { color: var(--muted); padding: 24px 4px; }
+footer { padding: 10px 14px 24px; color: var(--muted); font-size: 12px; }

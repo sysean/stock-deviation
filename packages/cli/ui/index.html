@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1116" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>异动监控 · deviation</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">严重异常波动</div>
+      <nav>
+        <button class="tab" data-kind="today">今日</button>
+        <button class="tab" data-kind="next">明日</button>
+      </nav>
+      <div class="meta" id="meta">加载中…</div>
+    </header>
+
+    <main>
+      <table id="grid">
+        <thead>
+          <tr>
+            <th>代码</th>
+            <th>名称</th>
+            <th class="num">现价</th>
+            <th class="num">涨幅</th>
+            <th class="num">红线</th>
+            <th class="num">红线涨幅</th>
+            <th class="num">余量</th>
+            <th class="num">卡几天</th>
+            <th>解禁</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <section id="cards" class="cards"></section>
+
+      <p class="empty" id="empty" hidden>名单为空。盘后跑一次 <code>deviation scan</code>。</p>
+    </main>
+
+    <footer id="foot"></footer>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
