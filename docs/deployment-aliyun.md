@@ -332,3 +332,49 @@ Small traps worth remembering:
 - `tar` preserves the local `600` modes, so the `deviation` user cannot read the code and the service dies with `EACCES`. After unpacking: `chmod -R a+rX /opt/stock-deviation`.
 - Under `ProtectSystem=strict`, writing `/var/lib/deviation` requires it in `ReadWritePaths`; otherwise logs and the database both fail.
 - Never expose the node process with `--host 0.0.0.0` in the cloud; the panel listens on loopback and the tunnel does the rest.
+
+---
+
+## 13. Shipping a new build
+
+`/opt/stock-deviation` is not a git checkout: it is whatever was last unpacked
+there. Ship from a committed revision, not from a working directory — the `._*`
+files in the 12-11 tree are AppleDouble forks from a macOS `tar`, which is
+exactly the signature of an archive built from a folder instead of a commit.
+
+```bash
+# local: the archive is built from HEAD, so nothing untracked or ignored ships
+git archive --format=tar.gz -o /tmp/deviation-code.tgz HEAD
+scp /tmp/deviation-code.tgz root@HOST:/tmp/
+
+# server: unpack beside the live tree, check it, then swap in two renames
+STAMP=$(date +%Y%m%d-%H%M%S)
+rm -rf /opt/stock-deviation.new && mkdir -p /opt/stock-deviation.new
+tar xzf /tmp/deviation-code.tgz -C /opt/stock-deviation.new
+grep -q 'tomorrowRung' /opt/stock-deviation.new/packages/daemon/src/service.ts   # the build you meant
+chmod -R a+rX /opt/stock-deviation.new
+mv /opt/stock-deviation /opt/stock-deviation.bak.$STAMP
+mv /opt/stock-deviation.new /opt/stock-deviation
+systemctl restart deviationd deviation-ui
+```
+
+Unpacking beside the live tree means a truncated upload or the wrong archive
+never gets picked up by `Restart=always`; the swap is two renames, and rollback
+is the same two renames in reverse from `/opt/stock-deviation.bak.<stamp>`.
+
+Verify in this order — the point is to see the new field on the wire, not in
+the source tree:
+
+```bash
+TOKEN=$(cat /var/lib/deviation/deviationd.token)
+curl -s -H "authorization: Bearer $TOKEN" http://127.0.0.1:8788/status     # same asof/evaluated as before
+curl -s -H "authorization: Bearer $TOKEN" 'http://127.0.0.1:8788/list?for=today' \
+  | grep -o '"capTomorrow":[a-z]*' | sort | uniq -c
+journalctl -u deviationd -n 5 --no-pager -o cat                            # "deviationd up", no stack trace
+curl -s -o /dev/null -w '%{http_code}\n' https://HOST/                     # 200 (login page)
+```
+
+The dashboard reads its static files per request, so a browser refresh is
+enough for CSS/JS; new API fields need the `deviationd` restart. A code deploy
+touches no data: `status` before and after must report the same
+`asof`/`forDate`/`evaluated`, and the database's row count must not move.
