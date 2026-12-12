@@ -50,9 +50,34 @@ export interface LiveRow {
   liveDev10: number;
   /** No usable quote arrived; price/change are placeholders, not a flat day. */
   quoteMissing: boolean;
+  /** The quote is sitting on today's limit-up price — the name is sealed (封板). */
+  atLimitUp: boolean;
+  /**
+   * Tomorrow's wall, on the today list only: the rung one session ahead. Null on
+   * the projection list, where the second rung is the day *after* the listed one
+   * and calling it "tomorrow" would be off by a session.
+   */
+  tomorrowWall: number | null;
+  /** Head-room to `tomorrowWall` from the current price, in percent. */
+  tomorrowRoomPct: number | null;
+  /**
+   * A limit-up close on the next session would still reach that session's wall,
+   * so the name must be held below the line from the next session on. Null when
+   * there is no next rung to answer with.
+   */
+  capTomorrow: boolean | null;
 }
 
 const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+
+/**
+ * Whether a quote sits on the limit-up price. The feed prints a board price
+ * exactly, so the comparison is on the 0.01 grid the limit price was snapped to;
+ * a three-decimal print a hair under the ceiling still counts as sealed.
+ */
+export function isAtLimitUp(price: number, limitUp: number): boolean {
+  return Number.isFinite(price) && Number.isFinite(limitUp) && round2(price) >= round2(limitUp);
+}
 
 export function computeLive(
   row: CandidateRow,
@@ -116,5 +141,11 @@ export function computeLive(
     reachable: limitUpNow >= wall10,
     liveDev10: round2((price / row.anchor10Close - 1) * 100 - liveIndexPct),
     quoteMissing,
+    atLimitUp: !quoteMissing && isAtLimitUp(price, row.limitUp),
+    // Filled by the service, which owns the ladder: the rung depends on the
+    // shortlist the row came from, not on the quote.
+    tomorrowWall: null,
+    tomorrowRoomPct: null,
+    capTomorrow: null,
   };
 }

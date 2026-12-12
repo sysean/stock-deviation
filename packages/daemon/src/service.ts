@@ -44,6 +44,16 @@ export interface ListPayload {
   liveAt: string;
 }
 
+/**
+ * The rung that answers "must this be capped on the next session". Rungs are
+ * labelled from the shortlist's own date, so on the today list the second rung
+ * is tomorrow; on the projection list it is the session after tomorrow, which is
+ * a different question — hence null instead of a one-session lie.
+ */
+export function tomorrowRung(kind: ListKind, ladder: readonly LadderRow[]): LadderRow | null {
+  return kind === 'today' ? (ladder[1] ?? null) : null;
+}
+
 export class DeviationService {
   private scanning = false;
 
@@ -146,7 +156,15 @@ export class DeviationService {
             return row;
           }
           const plan = this.ladderFor(candidate, row.price, row.indexLevel);
-          return { ...row, holdDays: plan.holdDays, freeFrom: plan.freeFrom };
+          const next = tomorrowRung(kind, plan.rows);
+          return {
+            ...row,
+            holdDays: plan.holdDays,
+            freeFrom: plan.freeFrom,
+            tomorrowWall: next?.wall ?? null,
+            tomorrowRoomPct: next?.roomPct ?? null,
+            capTomorrow: next === null ? null : next.pierces,
+          };
         })
         // The shortlist answers "who must be capped now". A name whose live
         // deviation has fallen off the line (it dumped intraday) is no longer
@@ -199,7 +217,8 @@ export class DeviationService {
   }
 
   public async one(code: string): Promise<(LiveRow & { ladder: LadderRow[] }) | null> {
-    const forDate = this.resolveForDate('today') ?? this.resolveForDate('next');
+    const todayList = this.resolveForDate('today');
+    const forDate = todayList ?? this.resolveForDate('next');
     if (forDate === null) {
       return null;
     }
@@ -213,7 +232,16 @@ export class DeviationService {
       return null;
     }
     const plan = this.ladderFor(candidate, row.price, row.indexLevel);
-    return { ...row, holdDays: plan.holdDays, freeFrom: plan.freeFrom, ladder: plan.rows };
+    const next = todayList === null ? null : (plan.rows[1] ?? null);
+    return {
+      ...row,
+      holdDays: plan.holdDays,
+      freeFrom: plan.freeFrom,
+      tomorrowWall: next?.wall ?? null,
+      tomorrowRoomPct: next?.roomPct ?? null,
+      capTomorrow: next === null ? null : next.pierces,
+      ladder: plan.rows,
+    };
   }
 
   /** Quotes the candidate set and wears the live benchmark, with a 20s cache. */

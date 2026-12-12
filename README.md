@@ -20,6 +20,11 @@ Phone: the same data as compact cards below 760 px, name and price first, line a
 
 <img src="docs/screenshots/mobile.png" width="380" alt="Mobile dashboard" />
 
+The today tab carries a second, shorter list below the table: **今日封板 · 明日开卡** — the names
+whose quote is on today's limit-up price and whose limit-up on the next session would still reach
+that session's line. It is the first two rungs of the hold-down ladder read live, so it answers
+"what must I keep down tomorrow" during the session instead of waiting for the 15:05 scan.
+
 ## Installation
 
 **Requirements**: Node 22.18+ (24 recommended — `node:sqlite` needs a flag on 22.5 and is built in from 23.4), bash, and a tushare token. There is nothing to install: no dependencies, no build step, Node runs the `.ts` sources directly.
@@ -103,6 +108,11 @@ The 0.5% is head-room for benchmark drift inside the session, not a "close enoug
 
 The limit percentage is 10% on the main board and 20% on ChiNext/STAR, so the rule calibrates itself per board. ST stocks, delisting-phase names, the Beijing exchange (430/83x/87x/88x/920) and listings younger than the window are dropped at the scan entrance.
 
+The sealed-board strip on the today tab is the same rule one session out: rung 1 is the line the
+name was admitted on, rung 2 is tomorrow's line, and "封板 today, must cap tomorrow" means rung 2
+still pierces on a limit-up. It is not a second indicator, just the next rung of the ladder
+(`tomorrowRung`), which is why a name that is sealed but free tomorrow also shows `卡 1 天`.
+
 ## The formula
 
 ```
@@ -133,7 +143,7 @@ Control plane `127.0.0.1:8788` (bearer), dashboard `127.0.0.1:19481`. The daemon
 ## Layout
 
 ```
-packages/core     pure functions: board rules, deviation, lines, ladder, countdown (32 of the 47 tests)
+packages/core     pure functions: board rules, deviation, lines, ladder, countdown (32 of the 52 tests)
 packages/daemon   deviationd: scan, SQLite, live refresh, scheduler, control plane, notifications
 packages/cli      deviation: commands, table renderer, dashboard server + static page
 bin/              deviation / deviationd entry points
@@ -160,6 +170,9 @@ node --disable-warning=ExperimentalWarning --test packages/*/test/*.test.ts
 - Intraday numbers are estimates; the close is what counts
 - Beijing exchange and delisting-phase names are out of scope
 - tushare publishes the close well after 15:00; the daemon marks a scan `provisional` and reconciles it in the evening
+- The sealed-board strip only covers names already on today's list: a name that limits up from far below the line walks in through the evening scan, which also supersedes the strip after 15:05
+- The strip judges "封板" on the live price, so a board that opens intraday (炸板) leaves it immediately
+- Limit prices come from the stored raw close, so on an ex-dividend session the exchange's true ceiling differs (the scan's admission has always had this; the strip inherits it)
 
 ## License
 

@@ -61,7 +61,10 @@ function listRows(rows: LiveRow[], payload: ListPayload): string[][] {
     pct(row.roomPct),
     row.holdDays === null ? '?' : String(row.holdDays),
     row.holdDays === 0 || row.freeFrom === null ? '—' : row.freeFrom.slice(5),
-    STATUS_LABEL[row.status] ?? '',
+    // The sealed-board mark only means something on the list whose day is today.
+    [payload.kind === 'today' && row.atLimitUp ? '封板' : '', STATUS_LABEL[row.status] ?? '']
+      .filter(Boolean)
+      .join(' '),
   ]);
 }
 
@@ -266,8 +269,15 @@ async function main(): Promise<void> {
     console.log(
       [
         `${row.code} ${row.name}  ${row.board}  名单 ${row.forDate}`,
-        `现价 ${row.price.toFixed(2)}（${pct(row.changePct)}）  昨收 ${row.prevClose.toFixed(2)}  涨停 ${row.limitUp.toFixed(2)}`,
+        `现价 ${row.price.toFixed(2)}（${pct(row.changePct)}）  昨收 ${row.prevClose.toFixed(2)}  涨停 ${row.limitUp.toFixed(2)}${row.atLimitUp ? ' · 封板' : ''}`,
         `红线 ${row.wall10.toFixed(2)}（${pct(row.redlinePct)}）  余量 ${pct(row.roomPct)}  锚点 ${row.anchor10Date}`,
+        ...(row.tomorrowWall === null
+          ? []
+          : [
+              `明日红线 ${row.tomorrowWall.toFixed(2)}（余量 ${pct(row.tomorrowRoomPct)}）  ${
+                row.capTomorrow ? '明日再一个涨停仍穿线，明日必须开卡' : '明日涨停已不穿线'
+              }`,
+            ]),
         `10日偏离 ${row.dev10.toFixed(2)}%  30日偏离 ${row.dev30.toFixed(2)}%  10日内同向异动 ${row.hits10} 次`,
         row.holdDays === null
           ? '卡几天：未知'

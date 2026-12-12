@@ -90,6 +90,30 @@ tr.near td { background: rgba(255, 176, 32, 0.06); }
 .tag.bad { color: var(--up); border-color: rgba(255, 92, 92, 0.4); }
 .tag.warn { color: var(--warn); border-color: rgba(255, 176, 32, 0.4); }
 .tag.ok { color: var(--muted); }
+.tag.limit { color: var(--hot); border-color: rgba(255, 122, 69, 0.45); }
+
+/* ---------- the sealed-board strip: today's limit-ups that need capping tomorrow ---------- */
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 9px 11px 7px;
+  /* It sits under the shortlist, not above it: the list answers "who am I
+     watching", the strip answers the follow-up question. */
+  margin: 14px 0 4px;
+}
+
+.panel[hidden] { display: none; }
+.panel-head { display: flex; align-items: baseline; gap: 8px; }
+.panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; }
+.panel-count { margin-left: auto; color: var(--hot); font-variant-numeric: tabular-nums; font-size: 12px; }
+.panel-note { margin: 3px 0 6px; color: var(--muted); font-size: 12px; }
+.panel .empty { margin: 2px 0; padding: 6px 2px; }
+
+tr.sealed td { background: rgba(255, 122, 69, 0.06); }
+.card.sealed { border-left: 3px solid var(--hot); }
+.empty-cell { color: var(--muted); padding: 9px 2px; }
 
 /* ---------- phone cards: three tight rows, no label stacking ---------- */
 
@@ -140,7 +164,8 @@ tr.near td { background: rgba(255, 176, 32, 0.06); }
 .card-meta em { font-style: normal; margin-left: 1px; color: var(--muted); }
 
 /* default = phone: cards only, the table is for wide screens */
-#grid { display: none; }
+#grid,
+#cap-grid { display: none; }
 
 @media (max-width: 759px) {
   /* The header is three things wide; on a phone let the meta line wrap under. */
@@ -150,7 +175,8 @@ tr.near td { background: rgba(255, 176, 32, 0.06); }
 
 @media (min-width: 760px) {
   .cards { display: none; }
-  #grid { display: table; }
+  #grid,
+  #cap-grid { display: table; }
   body { font-size: 13px; }
 }
 

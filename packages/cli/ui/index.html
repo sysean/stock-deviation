@@ -41,6 +41,30 @@
       <section id="cards" class="cards"></section>
 
       <p class="empty" id="empty" hidden>名单为空。盘后跑一次 <code>deviation scan</code>。</p>
+
+      <section class="panel" id="cap" hidden>
+        <div class="panel-head">
+          <h2>今日封板 · 明日开卡</h2>
+          <span class="panel-count" id="cap-count"></span>
+        </div>
+        <p class="panel-note" id="cap-note">今日收在涨停价、明日再涨停仍会穿线的名字</p>
+        <table id="cap-grid">
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th class="num">封板价</th>
+              <th class="num">今日</th>
+              <th class="num">明日红线</th>
+              <th class="num">明日余量</th>
+              <th class="num">卡几天</th>
+              <th>解禁</th>
+            </tr>
+          </thead>
+          <tbody id="cap-rows"></tbody>
+        </table>
+        <div class="cards" id="cap-cards"></div>
+      </section>
     </main>
 
     <footer id="foot"></footer>

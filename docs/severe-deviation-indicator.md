@@ -52,7 +52,7 @@ The 30-day line is not theoretical: real announcements read "over thirty consecu
 | `packages/daemon/src/tushare.ts` | Bulk fetch by `trade_date` (`daily` / `adj_factor` / `index_daily` / `stock_basic` / `trade_cal`) with rate-limit retries |
 | `packages/daemon/src/sina.ts` | Realtime top-up: stocks and indices (GBK, needs a Referer), plus the settled daily bar |
 | `packages/daemon/src/scan.ts` | Whole-market scan over all three boards, ST/BSE excluded |
-| `packages/*/test/` | 47 tests, all stubbed, no network |
+| `packages/*/test/` | 52 tests, all stubbed, no network |
 
 ### 2.1 Data surface (measured on a real token)
 
@@ -164,6 +164,27 @@ Conclusion at that close: one session of capping was enough. The decay is fast b
 1. Every rung assumes the stock is flat in between. If it rises, the anchors do not move but the price does, so the real line is lower than the table.
 2. The count path (four same-direction ordinary moves in ten sessions) also rolls on ten days and hard-resets on an announcement. For the names in this table the count was already satisfied, which makes "how many days" moot for them.
 3. The 30-day line (+200% / −70%) exists in parallel and is reported next to every row.
+
+### 6.4 Today's sealed board, tomorrow's answer
+
+The question a trader asks at 10:30 is narrower than "who is on the list": *this one is sealed
+today — do I have to hold it down tomorrow?* That is rung 1 and rung 2 of the same ladder, and the
+dashboard's today tab prints the intersection directly.
+
+- `live.ts#isAtLimitUp` marks a quote sitting on the limit price, compared on the 0.01 grid the
+  limit price was snapped to (`limitUpPrice`), so a three-decimal print a hair under the ceiling
+  still counts as sealed. A missing quote never counts.
+- `service.ts#tomorrowRung('today', ladder)` hands back rung 2, whose `pierces` is exactly "a
+  limit-up tomorrow still reaches tomorrow's line".
+- The strip is therefore not a second indicator: rung 1 is the line the name was admitted on, so
+  "sealed but no cap tomorrow" and `holdDays === 1` are the same statement.
+- On the projection list the second rung is the day *after* the listed session. `tomorrowRung`
+  returns null there instead of being off by a session, and the UI drops the sealed mark on that tab.
+
+Two limits are worth stating: the strip only sees names already on today's list (a stock that
+limits up from far below the line enters through the evening scan, which also supersedes the strip
+once it has run), and "封板" is judged on the live price, so a board that opens intraday disappears
+from it on the next 5-second refresh.
 
 ---
 
